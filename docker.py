@@ -90,6 +90,9 @@ COMMANDS
     server db usage                    Show database information
     server db export <path>            Export database to a file
     server db import <file>            Import database from a file
+
+FLAGS
+    --disable-gpu                      Disable GPU acceleration for the client
 """
 
 # FUNCTIONS ======================================================================================
@@ -176,6 +179,8 @@ def client():
         home = Path(f"/home/{os.environ['SUDO_USER']}") if os.environ.get("SUDO_USER") else Path.home()
         args.extend(["-v", f"{home}:/home/nukerat"])
     args.append(client_image)
+    if "--disable-gpu" in sys.argv:
+        args.extend(["client", "start", "--disable-gpu"])
     named = subprocess.run(
         [bin_name, "inspect", "-f", "{{.State.Running}}", client_container],
         stdout=subprocess.PIPE,
