@@ -73,6 +73,9 @@ COMMANDS
     server db usage                    Show database information
     server db export <path>            Export database to a file
     server db import <file>            Import database from a file
+
+FLAGS
+    --disable-gpu                      Disable GPU acceleration for the client
 """
 
 # FUNCTIONS ======================================================================================
@@ -89,7 +92,10 @@ def client():
         if not (client_root / "dist" / "win-unpacked" / "nukerat.exe").is_file():
             print(f"[ \x1b[38;2;255;48;48mERROR\x1b[0m ] Client executable not found: {client_root / 'dist' / 'win-unpacked' / 'nukerat.exe'}", file=sys.stderr)
             sys.exit(1)
-        os.execv(str(client_root / "dist" / "win-unpacked" / "nukerat.exe"), [str(client_root / "dist" / "win-unpacked" / "nukerat.exe")])
+        argv = [str(client_root / "dist" / "win-unpacked" / "nukerat.exe")]
+        if "--disable-gpu" in sys.argv:
+            argv.append("--disable-gpu")
+        os.execv(str(client_root / "dist" / "win-unpacked" / "nukerat.exe"), argv)
 
     if sys.platform == "darwin":
         app = client_root / "dist" / "mac" / "nukerat.app" / "Contents" / "MacOS" / "nukerat"
@@ -98,11 +104,17 @@ def client():
         if not app.is_file():
             print(f"[ \x1b[38;2;255;48;48mERROR\x1b[0m ] Client app not found: {client_root / 'dist' / 'mac' / 'nukerat.app'}", file=sys.stderr)
             sys.exit(1)
-        os.execv(str(app), [str(app)])
+        argv = [str(app)]
+        if "--disable-gpu" in sys.argv:
+            argv.append("--disable-gpu")
+        os.execv(str(app), argv)
 
     gui = Path("/usr/local/bin/nukerat-gui")
     if os.access(gui, os.X_OK):
-        os.execv(gui, [str(gui)])
+        argv = [str(gui)]
+        if "--disable-gpu" in sys.argv:
+            argv.append("--disable-gpu")
+        os.execv(gui, argv)
 
     if not os.access(client_root / "dist" / "nukerat.AppImage", os.X_OK):
         print(f"[ \x1b[38;2;255;48;48mERROR\x1b[0m ] Client AppImage not found: {client_root / 'dist' / 'nukerat.AppImage'}", file=sys.stderr)
@@ -120,6 +132,8 @@ def client():
     argv = [str(client_root / "dist" / "nukerat.AppImage")]
     if is_root():
         argv.append("--no-sandbox")
+    if "--disable-gpu" in sys.argv:
+        argv.append("--disable-gpu")
     os.execve(str(client_root / "dist" / "nukerat.AppImage"), argv, env)
 
 
